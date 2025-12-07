@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base theme tokens (light/dark) */
+:root {
+  --background: 222 50% 3%;
+  --foreground: 210 40% 98%;
+  --muted: 215 20% 65%;
+  --panel: 220 18% 10%;
+  --border: 220 18% 18%;
+  --accent: 226 96% 72%;
+  --accent-600: 226 96% 63%;
+}
+html, body, #root { height: 100%; }
+body { background: #0b0c10; color: #e6edf3; }
