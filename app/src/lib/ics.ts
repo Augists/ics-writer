@@ -47,16 +47,22 @@ function toDateBasic(date: Date) {
 }
 
 function foldLine(line: string) {
-  // RFC5545: lines should be folded at 75 octets; keep simple ~73 chars
-  const limit = 73
-  if (line.length <= limit) return [line]
-  const parts: string[] = []
-  let i = 0
-  while (i < line.length) {
-    const chunk = line.slice(i, i + limit)
-    parts.push(i === 0 ? chunk : ' ' + chunk)
-    i += limit
+  // RFC 5545 counts UTF-8 octets, including the continuation space.
+  const parts = []
+  let part = ''
+  let bytes = 0
+  for (const char of line) {
+    const code = char.codePointAt(0)!
+    const width = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4
+    if (bytes + width > 75) {
+      parts.push(part)
+      part = ' '
+      bytes = 1
+    }
+    part += char
+    bytes += width
   }
+  parts.push(part)
   return parts
 }
 

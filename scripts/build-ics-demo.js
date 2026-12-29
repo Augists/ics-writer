@@ -15,12 +15,22 @@ function toDateBasic(date) {
   return date.getFullYear().toString() + pad(date.getMonth() + 1) + pad(date.getDate())
 }
 function foldLine(line) {
-  const limit = 73
-  if (line.length <= limit) return [line]
+  // RFC 5545 counts UTF-8 octets, including the continuation space.
   const parts = []
-  for (let i = 0; i < line.length; i += limit) {
-    parts.push(i === 0 ? line.slice(i, i + limit) : ' ' + line.slice(i, i + limit))
+  let part = ''
+  let bytes = 0
+  for (const char of line) {
+    const code = char.codePointAt(0)
+    const width = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4
+    if (bytes + width > 75) {
+      parts.push(part)
+      part = ' '
+      bytes = 1
+    }
+    part += char
+    bytes += width
   }
+  parts.push(part)
   return parts
 }
 function fmt(name, value) { return foldLine(`${name}:${value}`).join('\r\n') }
